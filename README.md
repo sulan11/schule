@@ -1,9 +1,16 @@
-# schule
+# Schule
 Simulation und co.
+
+PHYSIK
 
 Simulation "Freier Fall": https://sulan11.github.io/schule/SimFreierFall.html
 
+Escape-Room "Elektronen im elektrischen Längsfeld": https://sulan11.github.io/schule/EscapeRoomQ1-1-Beschleunigung-parallel-zur-Feldrichtung.html
+
+
+MATHE
+
 Escape-Room "Grundlagen zu ganzrationalen Funktionen": https://sulan11.github.io/schule/StationAbyssusEscapeRoom.html
 
-Escape-Room "Elektronen im elektrischen Längsfeld": https://sulan11.github.io/schule/EscapeRoomQ1-1-Beschleunigung-parallel-zur-Feldrichtung.html
+Lernpfad "Einstieg Differentialrechnung": https://sulan11.github.io/schule/
 
