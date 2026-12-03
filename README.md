@@ -12,5 +12,4 @@ MATHE
 
 Escape-Room "Grundlagen zu ganzrationalen Funktionen": https://sulan11.github.io/schule/StationAbyssusEscapeRoom.html
 
-Lernpfad "Einstieg Differentialrechnung": https://sulan11.github.io/schule/LP-E1-E-2-Einstieg-Differenzenquotient-Lernpfad.html
-
+Lernpfad "Einstieg Differentialrechnung": https://sulan11.github.io/schule/LP-E1-E-2-Differenzenquotient-Aenderungsrate.html
