@@ -1,4 +1,4 @@
-# Schule
+# schule
 Simulation und co.
 
 PHYSIK
