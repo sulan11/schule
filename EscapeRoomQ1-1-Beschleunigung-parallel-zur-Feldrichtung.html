@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape-Room: Gefangen im Beschleunigerlabor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Calibri,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at top,#1b2a52,#070b18 70%) fixed;color:#e8efff;min-height:100vh}
+header{display:flex;gap:16px;align-items:center;padding:10px 18px;background:#0b1228cc;border-bottom:1px solid #2c3f73;position:sticky;top:0;z-index:5}
+header b{font-size:18px}#timer{margin-left:auto;font:700 28px ui-monospace,Menlo,Consolas,monospace;color:#6ff3c2}#timer.low{color:#ff6b6b;animation:p 1s infinite}
+@keyframes p{50%{opacity:.35}}
+.dots{display:flex;gap:6px}.dots span{width:38px;height:38px;border-radius:8px;border:2px solid #3a5190;display:grid;place-items:center;font:700 20px monospace;color:#5f74ad}
+.dots span.got{border-color:#ffd166;color:#ffd166;box-shadow:0 0 12px #ffd16688}.dots span.cur{border-color:#6ff3c2}
+main{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start;padding:16px;max-width:1300px;margin:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.card{background:#111b38e6;border:1px solid #2c3f73;border-radius:16px;padding:16px;box-shadow:0 10px 30px #0008}
+svg{width:100%;height:auto;display:block;border-radius:12px}
+h1{font-size:34px;margin-bottom:10px}h2{font-size:23px;color:#8ec5ff;margin-bottom:6px}p{font-size:18px;line-height:1.45;margin:6px 0}
+button{font:inherit;font-size:17px;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:#2f6bff;color:#fff;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+.part{border:1px solid #34497f;border-radius:12px;padding:12px;margin-top:12px;background:#0d1530}
+.part.ok{border-color:#3ddc97;background:#0c2a24}.opt{display:block;width:100%;text-align:left;margin:6px 0;background:#1b2a55;border:1px solid #3a5190}
+.opt.sel{background:#2f6bff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+input,select{font:inherit;font-size:19px;padding:9px;border-radius:8px;border:2px solid #4a65aa;background:#fff;color:#111}input{width:140px}
+.hint{background:#7a5b00;font-size:15px;padding:8px 12px}.hint.seen{background:#a87d00}
+.htext{margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff4d1;color:#3b2c00;font-size:17px;line-height:1.5}
+.fb{font-size:17px;margin-top:8px;min-height:20px}.bad{color:#ff9b9b}.good{color:#6ff3c2}
+.f{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}.f>i{display:block;font-style:normal;padding:0 4px}.f>i+i{border-top:1.5px solid currentColor}
+.r{border-top:1.5px solid currentColor;padding:2px 3px 0}.rt{font-size:1.35em;vertical-align:middle}
+.full{grid-column:1/-1;max-width:900px;margin:auto;width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:10px;justify-content:center;margin:14px}.pad button{height:62px;font-size:24px}
+#code{font:700 40px monospace;text-align:center;letter-spacing:14px;color:#ffd166;min-height:50px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:17px}td,th{border:1px solid #34497f;padding:6px 10px;text-align:left}
+.e{animation:fly 2.4s linear infinite}@keyframes fly{from{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translateX(var(--d));opacity:0}}
+.gl{animation:p 1.6s infinite}
+</style></head><body>
+<header><b>⚡ Beschleunigerlabor</b><div class="dots" id="dots"></div><div id="timer">20:00</div></header>
+<main id="app"></main>
+<script>
+const frac=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`, root=a=>`<span class="rt">√</span><span class="r">${a}</span>`;
+const K="Konstanten: e = 1,602·10<sup>−19</sup> C; m<sub>e</sub> = 9,109·10<sup>−31</sup> kg";
+const Epot="E<sub>pot</sub>", Ekin="E<sub>kin</sub>";
+/* ---------- Grafiken ---------- */
+const wrap=(body,bg1,bg2)=>`<svg viewBox="0 0 600 430" role="img"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg1}"/><stop offset="1" stop-color="${bg2}"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="600" height="430" fill="url(#bg)"/>
+<path d="M0 340H600M80 340L0 430M200 340L160 430M300 340V430M400 340L440 430M520 340L600 430M0 380H600" stroke="#ffffff22" fill="none"/>
+<g fill="#ffffff14"><rect x="14" y="14" width="90" height="50" rx="6"/><rect x="496" y="14" width="90" height="50" rx="6"/></g>
+<circle class="gl" cx="30" cy="30" r="5" fill="#6ff3c2"/><circle cx="50" cy="30" r="5" fill="#ffd166"/><circle class="gl" cx="512" cy="30" r="5" fill="#ff6b6b"/>
+<path d="M512 50l12-8 10 6 14-14 10 12 16-4" stroke="#6ff3c2" fill="none" stroke-width="2"/>${body}</svg>`;
+const T=(x,y,t,c="#e8efff",s=18,a="middle")=>`<text x="${x}" y="${y}" fill="${c}" font-size="${s}" text-anchor="${a}">${t}</text>`;
+const plate=(x,c,sig)=>`<rect x="${x}" y="80" width="22" height="230" rx="4" fill="${c}" filter="url(#g)"/>`+[110,150,190,230,270].map(y=>T(x+11,y+6,sig,"#fff",22)).join('');
+const arrow=(x1,x2,y,c)=>`<path d="M${x1} ${y}H${x2}m${x2>x1?-12:12}-7l${x2>x1?12:-12} 7l${x2>x1?-12:12} 7" stroke="${c}" stroke-width="3" fill="none"/>`;
+const scenes=[
+ ()=>wrap(plate(110,"#2f6bff","−")+plate(468,"#e0455a","+")+[105,160,250,295].map(y=>arrow(458,142,y,"#8ec5ff88")).join('')+
+  `<circle cx="252" cy="205" r="20" fill="#ff8a3d" filter="url(#g)"/>`+T(252,213,"+","#fff",26)+T(252,170,"Proton")+arrow(132,232,335,"#ffd166")+T(182,325,"s = 2,0 cm","#ffd166")+arrow(300,132,375,"#fff")+arrow(300,468,375,"#fff")+T(300,402,"d = 5,0 cm")+T(300,52,"U = 400 V","#6ff3c2",28),"#13214a","#0a1024"),
+ ()=>wrap(`<path d="M90 90V320H540" stroke="#e8efff" stroke-width="2" fill="none"/>`+T(56,100,"Energie")+T(500,348,"Ort x")+
+  `<path d="M90 120L520 320" stroke="#ff6b6b" stroke-width="5" filter="url(#g)"/><path d="M90 320L520 120" stroke="#4cc9f0" stroke-width="5" filter="url(#g)"/><path d="M90 120H520" stroke="#6ff3c2" stroke-width="4" stroke-dasharray="10 8"/>`+
+  T(235,158,"Kurve A","#ff6b6b")+T(430,215,"Kurve B","#4cc9f0")+T(310,108,"Linie C","#6ff3c2")+`<g style="--d:380px"><circle class="e" cx="120" cy="385" r="11" fill="#4cc9f0" filter="url(#g)"/></g>`+T(76,391,"−","#fff",30)+T(548,393,"+","#fff",30)+T(300,415,"Elektron startet aus der Ruhe"),"#241a4d","#0a1024"),
+ ()=>wrap(`<rect x="45" y="85" width="515" height="220" rx="105" fill="#9fd8ff14" stroke="#9fd8ff" stroke-width="3"/>
+  <path d="M118 165l22 10-22 10 22 10-22 10 22 10-22 10" stroke="#ff9f1c" stroke-width="5" fill="none" filter="url(#g)"/>
+  <path d="M105 145h75v18M105 245h75v-18" stroke="#aab6c8" stroke-width="10" fill="none"/>
+  <rect x="300" y="108" width="16" height="72" fill="#e0455a"/><rect x="300" y="212" width="16" height="72" fill="#e0455a"/>
+  <rect x="520" y="130" width="10" height="130" fill="#7dff9b" filter="url(#g)"/>
+  <path d="M118 175H80V340H165M178 340H205V312H100V235H118M80 340V378H255M266 378H308V284" stroke="#ccd" stroke-width="2" fill="none"/>
+  <path d="M165 325v30M178 332v16M255 368v20M266 360v36" stroke="#ccd" stroke-width="3" fill="none"/>`+
+  [0,.6,1.2,1.8].map(d=>`<g style="--d:350px"><circle class="e" style="animation-delay:${d}s" cx="160" cy="196" r="7" fill="#4cc9f0" filter="url(#g)"/></g>`).join('')+
+  [[1,70,205,115,205],[2,160,112,165,143],[3,350,112,317,125],[4,260,325,260,356]].map(([n,x,y,a,b])=>`<path d="M${x} ${y}L${a} ${b}" stroke="#ffd166" stroke-width="2"/><circle cx="${x}" cy="${y}" r="17" fill="#ffd166"/>`+T(x,y+7,n,"#222",21)).join(''),"#0f3340","#081018"),
+ ()=>wrap(`<rect x="150" y="60" width="300" height="300" rx="22" fill="#3b4668" stroke="#aab6d8" stroke-width="5"/><circle cx="300" cy="210" r="95" fill="#222c4a" stroke="#ffd166" stroke-width="4"/>
+  <g stroke="#ffd166" stroke-width="9" stroke-linecap="round"><path d="M300 140V280M230 210H370M251 161L349 259M349 161L251 259"/></g><circle cx="300" cy="210" r="26" fill="#ffd166"/>`+
+  T(300,98,"TRESOR · HOCHSPANNUNG","#e8efff",19)+`<path class="gl" d="M70 110l35 60h-22l30 75-62-90h24l-22-45zM505 130l35 60h-22l30 75-62-90h24l-22-45z" fill="#ffe45c" filter="url(#g)"/>`+T(300,400,"U<tspan font-size='13' dy='4'>B</tspan><tspan dy='-4'> = 150 V</tspan>","#6ff3c2",24),"#3a1740","#0d0a18")];
+const exitScene=open=>wrap(`<rect x="190" y="55" width="220" height="300" fill="${open?'#bfffe0':'#27314f'}" stroke="#aab6d8" stroke-width="8" filter="url(#g)"/>`+(open?`<path d="M190 55L120 90V390L190 355Z" fill="#56668f"/>`+T(300,220,"FREI!","#0b5b3c",46):`<circle cx="380" cy="210" r="9" fill="#ffd166"/>`+T(300,150,"AUSGANG","#6ff3c2",30)+T(300,220,"🔒","#fff",56)),"#12343a","#070b18");
+/* ---------- Aufgaben ---------- */
+const mc=(q,o,a,h)=>({t:'mc',q,o,a,h}), num=(q,a,tol,unit,h)=>({t:'num',q,a,tol,unit,h});
+const rooms=[
+{n:"Raum 1: Die Kondensatorkammer",d:7,s:"Die Tür ist ins Schloss gefallen. Ein Proton schwebt zwischen zwei geladenen Platten. Bestimmen Sie die Größen, um den ersten Codeteil zu erhalten.",p:[
+ num("a) Berechnen Sie die elektrische Feldstärke im Plattenkondensator.",8000,50,"V/m",["Das Feld ist homogen. Die Feldstärke hängt nur von Spannung und Plattenabstand ab.",`E = ${frac('U','d')}`,"Rechnen Sie den Abstand zuerst in Meter um: 5,0 cm = 0,050 m. Setzen Sie dann ein."]),
+ num(`b) Berechnen Sie die potenzielle Energie ${Epot} des Protons (Nullniveau: negative Platte). Geben Sie die Zahl vor 10<sup>−17</sup> J an.<br><small>${K}</small>`,2.56,.07,"· 10⁻¹⁷ J",[`Denken Sie an die Lageenergie m·g·h. Welche Größen entsprechen ihr im elektrischen Feld?`,`${Epot} = e · E · s`,"s = 0,020 m (nicht der ganze Plattenabstand). E übernehmen Sie aus Teil a)."]),
+ mc(`c) Statt des Protons wird nun ein Elektron betrachtet. An welche Platte legt man sinnvollerweise das Nullniveau ${Epot} = 0?`,["An die negative Platte","An die positive Platte","Immer genau in die Mitte"],1,["In welche Richtung zieht die Feldkraft ein Elektron?","Das Nullniveau liegt an der Platte, zu der die Feldkraft die Ladung hinzieht.","Elektronen sind negativ geladen. Ungleichnamige Ladungen ziehen sich an."])]},
+{n:"Raum 2: Die Energiehalle",d:2,s:"Auf der Anzeigetafel flackert ein Energie-Ort-Diagramm eines Elektrons, das von der negativen zur positiven Platte beschleunigt wird.",p:[
+ mc(`a) Welche Zuordnung ist richtig?`,[`A: ${Ekin}, B: ${Epot}, C: Spannung`,`A: ${Epot}, B: ${Ekin}, C: Gesamtenergie`,`A: Gesamtenergie, B: ${Epot}, C: ${Ekin}`],1,["Überlegen Sie: Welche Energie hat das Elektron beim Start aus der Ruhe noch nicht?",`Beim Start ist ${Ekin} = 0. Welche Kurve beginnt bei null?`,"Eine Energie, die sich nie ändert, ist die Summe der beiden anderen."]),
+ mc("b) Mit welcher Gleichung berechnet man die Endgeschwindigkeit eines aus der Ruhe beschleunigten Teilchens?",[`v = ${frac('2·|q|·U','m')}`,`v = ${root(frac('|q|·U','2·m'))}`,`v = ${root(frac('2·|q|·U','m'))}`,`v = ${root(frac('2·m','|q|·U'))}`],2,["Starten Sie mit dem Energieerhaltungssatz.",`${frac('1','2')}·m·v² = |q|·U`,`Multiplizieren Sie mit ${frac('2','m')} und ziehen Sie dann die Wurzel.`]),
+ mc("c) Der Plattenabstand wird verdoppelt, die Spannung bleibt gleich. Was geschieht mit der Endgeschwindigkeit?",["Sie verdoppelt sich.","Sie halbiert sich.","Sie bleibt gleich."],2,["Prüfen Sie, ob d in der Gleichung für v vorkommt.","Bei größerem Abstand ist die Kraft kleiner, aber der Weg länger.","Die verrichtete Arbeit ist |q|·E·d = |q|·U."])]},
+{n:"Raum 3: Die Elektronenkanone",d:9,s:"Die alte Elektronenkanone muss wieder in Betrieb gehen. Ohne sie bleibt der Strom für die nächste Tür aus.",p:[
+ {t:'match',q:"a) Ordnen Sie den Ziffern 1 bis 4 die richtigen Bezeichnungen zu.",o:["Anode mit Loch","Beschleunigungsspannung","Glühkathode","Wehneltzylinder"],a:["Glühkathode","Wehneltzylinder","Anode mit Loch","Beschleunigungsspannung"],h:["Beginnen Sie dort, wo die Elektronen entstehen: am heißen Draht.","Das Bauteil, das den Draht umgibt, bündelt die Elektronen.","Die Anode ist die durchbohrte Platte. Ziffer 4 zeigt auf eine Spannungsquelle zwischen Kathode und Anode."]},
+ mc("b) Was versteht man unter Glühemission?",["Ein heißes Metall setzt Elektronen frei.","Elektronen bringen den Leuchtschirm zum Glühen.","Die Anode sendet Protonen aus."],0,["Das Wort „Emission“ bedeutet Aussendung.","Entscheidend ist der durch die Heizspannung erhitzte Draht.","Durch die hohe Temperatur haben einige Elektronen genug Energie, um das Metall zu verlassen."]),
+ mc("c) Nur die Heizspannung wird erhöht. Was passiert?",["Die Elektronen werden schneller.","Mehr Elektronen treten aus, ihre Endgeschwindigkeit bleibt gleich.","Die Elektronen werden langsamer."],1,["Unterscheiden Sie die Aufgaben der beiden Spannungen.","Welche Spannung steht in der Gleichung für die Endgeschwindigkeit?","Ein heißerer Draht ändert die Anzahl der freien Elektronen."])]},
+{n:"Raum 4: Der Hochspannungstresor",d:4,s:"Im Tresor liegt die letzte Codeziffer. Ein Elektron wird aus der Ruhe mit 150 V beschleunigt.",p:[
+ num(`a) Berechnen Sie die kinetische Energie des Elektrons. Geben Sie die Zahl vor 10<sup>−17</sup> J an.<br><small>${K}</small>`,2.40,.06,"· 10⁻¹⁷ J",["Die gesamte elektrische Energie wird zu Bewegungsenergie.",`${Ekin} = e · U`,"Multiplizieren Sie die Elementarladung mit 150 V und lesen Sie die Zahl vor 10⁻¹⁷ ab."]),
+ num(`b) Berechnen Sie die Endgeschwindigkeit. Geben Sie die Zahl vor 10<sup>6</sup> m/s an.`,7.26,.1,"· 10⁶ m/s",["Nutzen Sie den Energieerhaltungssatz.",`v = ${root(frac('2·e·U','m<sub>e</sub>'))}`,"Setzen Sie die Konstanten und U = 150 V ein. Ziehen Sie erst am Ende die Wurzel."]),
+ num("c) Auf das Wievielfache steigt die Endgeschwindigkeit, wenn die Spannung auf 600 V erhöht wird?",2,.01,"-fach",["Bestimmen Sie zuerst, um welchen Faktor die Spannung wächst.","Es gilt v ~ √U.","Die Spannung wächst auf das Vierfache. Ziehen Sie daraus die Wurzel."])]}];
+/* ---------- Spiel ---------- */
+const DUR=20*60, KEY='beschl-escape-v1', app=document.getElementById('app');
+const fresh=()=>({start:null,end:null,room:0,view:'intro',done:{},tries:{},seen:{},lock:0,wrong:{}});
+let S=fresh(); try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const left=()=>S.start?Math.max(0,DUR-Math.floor(((S.end||Date.now())-S.start)/1000)):DUR;
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+function dots(){document.getElementById('dots').innerHTML=rooms.map((r,i)=>{const g=roomDone(i);return `<span class="${g?'got':S.view==='room'&&S.room===i?'cur':''}">${g?r.d:'?'}</span>`}).join('')}
+const roomDone=i=>rooms[i].p.every((_,j)=>S.done[i+'-'+j]);
+function render(){dots();app.innerHTML='';window.scrollTo(0,0);
+ if(S.view==='intro'){app.append(el(`<section class="card full"><h1>Gefangen im Beschleunigerlabor</h1>${exitScene(false).replace('<svg ','<svg style="max-height:300px" ')}
+ <p>Ein Stromausfall hat die Sicherheitstüren verriegelt. Nur ein vierstelliger Code öffnet den Ausgang. In jedem der vier Räume verdienen Sie eine Ziffer.</p>
+ <p>⏱ Sie haben <b>20 Minuten</b>. 💡 Zu jedem Aufgabenteil gibt es drei Hilfen. Nach jeder neuen Hilfe sind weitere Hilfen <b>15 Sekunden</b> gesperrt. Nach einer falschen Antwort warten Sie 5 Sekunden.</p>
+ <p>Halten Sie Taschenrechner, Stift und Papier bereit.</p><div class="row"><button id="go">Mission starten</button></div></section>`));
+  go.onclick=()=>{S=fresh();S.start=Date.now();S.view='room';save();render()};return}
+ if(S.view==='room'){const i=S.room,r=rooms[i];
+  app.append(el(`<section class="card"><h2>${r.n}</h2>${scenes[i]()}<p>${r.s}</p></section>`));
+  const side=el('<section class="card"></section>');app.append(side);
+  r.p.forEach((p,j)=>side.append(part(p,i,j)));
+  if(roomDone(i)){const b=el(`<div class="part ok"><p>🔓 Raum geschafft! Codeziffer: <b style="font-size:30px;color:#ffd166">${r.d}</b></p><button>${i<3?'Zum nächsten Raum':'Zum Ausgang'}</button></div>`);
+   b.querySelector('button').onclick=()=>{if(i<3)S.room++;else S.view='exit';save();render()};side.append(b)}
+  tick();return}
+ if(S.view==='exit'){let c='';const s=el(`<section class="card full"><h2>Der Ausgang</h2>${exitScene(false).replace('<svg ','<svg style="max-height:280px" ')}<p style="text-align:center">Geben Sie die vier Ziffern in der Reihenfolge der Räume ein.</p><div id="code">____</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button>${k}</button>`).join('')}</div><div class="fb" style="text-align:center"></div></section>`);app.append(s);
+  s.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.textContent;if(k==='⌫')c=c.slice(0,-1);else if(k==='OK'){if(c===rooms.map(r=>r.d).join('')){finish(true)}else{s.querySelector('.fb').innerHTML='<span class="bad">Falscher Code.</span>';c=''}}else if(c.length<4)c+=k;s.querySelector('#code').textContent=(c+'____').slice(0,4)});tick();return}
+ const win=S.view==='win',n=Object.keys(S.done).length,hs=Object.keys(S.seen).length;
+ const rows=rooms.map((r,i)=>r.p.map((p,j)=>{const k=i+'-'+j;return `<tr><td>Raum ${i+1} ${'abc'[j]})</td><td>${S.done[k]?'✅ gelöst':'❌ offen'}</td><td>${S.wrong[k]||0}</td><td>${[0,1,2].filter(h=>S.seen[k+'-'+h]).length}</td></tr>`}).join('')).join('');
+ app.append(el(`<section class="card full"><h1>${win?'🎉 Entkommen!':'⏰ Die Zeit ist abgelaufen'}</h1>${exitScene(win).replace('<svg ','<svg style="max-height:260px" ')}
+ <p><b>${n} von 12</b> Aufgabenteilen gelöst · ${hs} Hilfen genutzt · benötigte Zeit ${mmss(DUR-left())}</p>
+ <table><tr><th>Aufgabe</th><th>Status</th><th>Fehlversuche</th><th>Hilfen</th></tr>${rows}</table>
+ <p>Wiederholen Sie die Themen, bei denen Sie Hilfen oder mehrere Versuche gebraucht haben: Raum 1 → potenzielle Energie, Raum 2 → Energieerhaltung, Raum 3 → Elektronenkanone, Raum 4 → Berechnungen.</p>
+ <div class="row"><button id="again">Neu starten</button></div></section>`));
+ again.onclick=()=>{S=fresh();save();render()};tick()}
+function finish(win){S.end=Date.now();S.view=win?'win':'lose';save();render()}
+function part(p,i,j){const k=i+'-'+j,ok=S.done[k];
+ const d=el(`<div class="part ${ok?'ok':''}"><p>${p.q}</p><div class="in"></div><div class="row hints"></div><div class="hs"></div><div class="fb"></div></div>`);
+ const box=d.querySelector('.in'),fb=d.querySelector('.fb');let sel=null,get;
+ if(p.t==='mc'){p.o.forEach((o,x)=>{const b=el(`<button class="opt ${ok&&x===p.a?'sel':''}">${o}</button>`);b.disabled=!!ok;b.onclick=()=>{sel=x;box.querySelectorAll('.opt').forEach(q=>q.classList.remove('sel'));b.classList.add('sel')};box.append(b)});get=()=>sel===null?null:sel===p.a}
+ else if(p.t==='num'){box.innerHTML=`<div class="row"><input inputmode="decimal" aria-label="Antwort" ${ok?`disabled value="${String(p.a).replace('.',',')}"`:''}> <span>${p.unit}</span></div>`;get=()=>{const v=box.querySelector('input').value.trim().replace(/\s/g,'').replace(',','.');if(!v||isNaN(v))return null;return Math.abs(+v-p.a)<=p.tol}}
+ else{p.a.forEach((a,x)=>box.append(el(`<div class="row"><b>${x+1}</b><select ${ok?'disabled':''}><option value="">– wählen –</option>${p.o.map(o=>`<option ${ok&&o===a?'selected':''}>${o}</option>`).join('')}</select></div>`)));get=()=>{const v=[...box.querySelectorAll('select')].map(s=>s.value);return v.includes('')?null:v.every((q,x)=>q===p.a[x])}}
+ if(!ok){const c=el('<div class="row"><button class="chk">Prüfen</button></div>');box.append(c);const b=c.firstElementChild;
+  b.onclick=()=>{if(left()<=0)return;const r=get();if(r===null){fb.innerHTML='<span class="bad">Bitte geben Sie zuerst eine vollständige Antwort ein.</span>';return}
+   if(r){S.done[k]=1;save();render();return}S.wrong[k]=(S.wrong[k]||0)+1;save();let w=5;b.disabled=true;const t=()=>{if(w>0){fb.innerHTML=`<span class="bad">Noch nicht richtig. Neuer Versuch in ${w--} s.</span>`;setTimeout(t,1000)}else{b.disabled=false;fb.textContent=''}};t()}}
+ const hr=d.querySelector('.hints'),hs=d.querySelector('.hs');
+ const show=h=>{let x=hs.querySelector('[data-h="'+h+'"]');if(x){x.remove();return}x=el(`<div class="htext" data-h="${h}"><b>Hilfe ${h+1}:</b> ${p.h[h]}</div>`);hs.append(x)};
+ ['Denkanstoß','Formel / Regel','Lösungsschritt'].forEach((name,h)=>{const key=k+'-'+h,b=el(`<button class="hint" data-key="${key}" data-name="💡 ${h+1}: ${name}"></button>`);b.onclick=()=>{if(!S.seen[key]){if(Date.now()<S.lock)return;S.seen[key]=1;S.lock=Date.now()+15000;save()}show(h);tick()};hr.append(b)});
+ return d}
+function tick(){const l=left(),t=document.getElementById('timer');t.textContent=mmss(l);t.classList.toggle('low',l<=180&&!!S.start&&!S.end);
+ const w=Math.ceil((S.lock-Date.now())/1000);document.querySelectorAll('.hint').forEach(b=>{const seen=S.seen[b.dataset.key],blocked=!seen&&w>0;b.disabled=blocked;b.classList.toggle('seen',!!seen);b.textContent=blocked?`🔒 ${b.dataset.name.slice(3)} (${w} s)`:b.dataset.name});
+ if(S.start&&!S.end&&l<=0){S.end=S.start+DUR*1000;S.view='lose';save();render()}}
+setInterval(tick,250);render();
+</script></body></html>
