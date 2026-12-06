@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernpfad: Grenzwert des Differenzenquotienten</title>
+<style>
+:root{
+  --blau:#1F4E9A; --blau-hell:#e8eef9; --blau-mittel:#c9d7f0; --navy:#14213D;
+  --gruen:#1e7d45; --gruen-hell:#e6f4ea; --rot:#b3261e; --rot-hell:#fdecea;
+  --gelb-hell:#fff6e0; --gelb:#b7791f; --orange:#c46f12; --grau:#5f6b7a; --linie:#d5dbe3; --bg:#f5f7fa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.45;color:#1d232b;background:var(--bg);-webkit-text-size-adjust:100%}
+h1,h2,h3{color:var(--blau);margin:0 0 .4em;line-height:1.2}
+h2{font-size:1.35rem}
+h3{font-size:1.1rem;margin-top:1.1em}
+p{margin:.45em 0}
+.begriff{color:var(--blau);font-weight:700}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--linie);padding:14px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav .titel{font-weight:700;color:var(--blau);font-size:1.05rem;line-height:1.2;margin-bottom:4px}
+nav .untertitel{font-size:.85rem;color:var(--grau);margin-bottom:12px}
+.fortschritt{height:10px;background:#e3e8ef;border-radius:6px;overflow:hidden;margin:4px 0}
+.fortschritt > div{height:100%;background:var(--gruen);width:0;transition:width .4s}
+.fortschritt-text{font-size:.85rem;color:var(--grau);margin-bottom:12px}
+.navbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px;margin-bottom:4px;color:#1d232b}
+.navbtn:hover{background:var(--blau-hell)}
+.navbtn.aktiv{background:var(--blau-hell);border-color:var(--blau-mittel);font-weight:700}
+.navbtn .status{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--linie);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--grau);background:#fff}
+.navbtn.fertig .status{background:var(--gruen);border-color:var(--gruen);color:#fff}
+.navbtn .lbl{flex:1;line-height:1.15}
+.navbtn .lbl small{display:block;color:var(--gelb);font-size:.8rem;letter-spacing:1px}
+main{padding:22px 28px 60px;max-width:1100px}
+section.station{display:none}
+section.station.aktiv{display:block}
+.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.sterne{color:var(--gelb);font-size:1.2rem;letter-spacing:2px;white-space:nowrap}
+.karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin:14px 0}
+.aufgabe-titel{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--blau);margin-bottom:6px}
+.aufgabe-titel .nr{background:var(--blau);color:#fff;border-radius:8px;padding:1px 9px;font-size:.95rem}
+.aufgabe-titel .format{margin-left:auto;font-weight:400;font-size:.8rem;color:var(--grau);background:#eef1f5;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.merk{background:var(--blau-hell);border:2px solid var(--blau);border-radius:16px;padding:14px 18px;margin:16px 0}
+.merk .merk-titel{font-weight:700;color:var(--blau);margin-bottom:4px}
+.warn{background:var(--rot-hell);border:2px solid #e3a49e;border-radius:16px;padding:12px 16px;margin:14px 0}
+.warn .merk-titel{font-weight:700;color:var(--rot);margin-bottom:4px}
+.info{background:var(--gelb-hell);border:1px solid #f0d9a8;border-radius:14px;padding:12px 16px;margin:12px 0}
+.zwei{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+@media (max-width:980px){.zwei{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}nav{position:static;height:auto}}
+/* Formeln */
+.formel{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-style:normal;white-space:nowrap}
+.formel i{font-style:italic}
+.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15}
+.bruch > span{padding:1px 4px}
+.bruch > span:first-child{border-bottom:1.6px solid currentColor}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:4px}
+.lim > span:last-child{font-size:.7em;font-style:normal}
+.lim > span:last-child i{font-style:italic}
+.zeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.rechnung{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin:8px 0}
+.rechnung > :nth-child(odd){text-align:right}
+input.zahl{width:76px;font-family:inherit;font-size:1rem;padding:6px 7px;border:2px solid #b8c3d1;border-radius:8px;text-align:center;background:#fff}
+input.zahl.kurz{width:58px}
+input.zahl:focus,select:focus,textarea:focus{outline:none;border-color:var(--blau);box-shadow:0 0 0 3px var(--blau-mittel)}
+select{font-family:inherit;font-size:1rem;padding:6px 8px;border:2px solid #b8c3d1;border-radius:8px;background:#fff}
+textarea{width:100%;min-height:80px;font-family:inherit;font-size:1rem;padding:8px 10px;border:2px solid #b8c3d1;border-radius:10px;resize:vertical}
+.richtig{border-color:var(--gruen)!important;background:var(--gruen-hell)!important}
+.falsch{border-color:var(--rot)!important;background:var(--rot-hell)!important}
+.knopfzeile{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:none;border-radius:10px;padding:9px 16px;background:var(--blau);color:#fff;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.zweit{background:#fff;color:var(--blau);border:2px solid var(--blau)}
+.btn.klein{padding:6px 12px;font-size:.92rem}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:10px;display:none}
+.feedback.ok{display:block;background:var(--gruen-hell);color:var(--gruen);border:1px solid #a9d8b9}
+.feedback.nok{display:block;background:var(--rot-hell);color:var(--rot);border:1px solid #f1b5b0}
+.feedback.neutral{display:block;background:#eef1f5;color:#33404f;border:1px solid var(--linie)}
+.mc{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.mc button{text-align:left;background:#fff;border:2px solid #b8c3d1;border-radius:10px;padding:8px 12px;color:#1d232b}
+.mc button.gewaehlt{border-color:var(--blau);background:var(--blau-hell);font-weight:600}
+.mc button.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+.mc button.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.hilfen{margin-top:12px;border-top:1px dashed var(--linie);padding-top:10px}
+.hilfen .hbtn{background:var(--gelb-hell);border:1px solid #f0d9a8;color:#7a5410;border-radius:10px;padding:6px 12px;font-weight:600}
+.hilfe{background:var(--gelb-hell);border-left:5px solid var(--gelb);border-radius:8px;padding:8px 12px;margin:8px 0}
+.hilfe.loesung{background:#eef6ff;border-left-color:var(--blau)}
+.hilfe .htitel{font-weight:700;font-size:.92rem;color:#7a5410}
+.hilfe.loesung .htitel{color:var(--blau)}
+.graph-wrap{background:#fff;border:1px solid var(--linie);border-radius:12px;padding:6px}
+.graph-wrap svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.werkzeug{background:#f7f9fc;border:1px solid var(--linie);border-radius:12px;padding:10px 12px;margin-top:8px}
+.regler{display:grid;grid-template-columns:auto 1fr 64px;gap:8px;align-items:center;margin:6px 0}
+.regler input[type=range]{width:100%;height:30px}
+.regler output{font-weight:700;text-align:right}
+.anzeige{font-size:.98rem;margin-top:6px;line-height:1.7}
+table.werte{border-collapse:collapse;margin-top:8px;font-size:.95rem;width:100%}
+table.werte th,table.werte td{border:1px solid var(--linie);padding:4px 8px;text-align:center}
+table.werte th{background:var(--blau-hell);color:var(--blau)}
+.ichkann{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--linie);border-radius:12px;padding:10px 14px;margin:8px 0;background:#fff}
+.ichkann input{width:26px;height:26px;margin-top:2px;flex:0 0 26px;accent-color:var(--gruen)}
+.ichkann .wo{font-size:.88rem;color:var(--grau)}
+.ichkann .wo a{color:var(--blau);cursor:pointer;text-decoration:underline}
+.weiter{display:flex;justify-content:space-between;margin-top:22px}
+.klein{font-size:.88rem;color:var(--grau)}
+.schritt{display:inline-block;background:var(--blau);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-weight:700;margin-right:6px;font-size:.9rem}
+.nur-druck,.druck-text{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff;font-size:11pt}
+  .app{display:block}
+  nav,.knopfzeile,.weiter,.hbtn,.regler input[type=range],textarea,.selbst input{display:none!important}
+  main{padding:0;max-width:none}
+  section.station{display:block!important;break-before:page}
+  section#st0{break-before:auto}
+  .karte,.merk,.warn,.hilfe,.ichkann,.graph-wrap,.werkzeug,table{break-inside:avoid}
+  .nur-druck{display:block}
+  h2,h3,.aufgabe-titel{break-after:avoid}
+  .druck-text{display:block;white-space:pre-wrap;border:1px solid #999;border-radius:8px;padding:8px 10px;min-height:50px}
+  .zwei{grid-template-columns:1fr 1fr}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="titel">Grenzwert des Differenzenquotienten</div>
+  <div class="untertitel">Digitaler Lernpfad · Von der Sekante zur Tangente</div>
+  <div class="fortschritt"><div id="fbalken"></div></div>
+  <div class="fortschritt-text" id="ftext">0 von 5 Abschnitten erledigt</div>
+  <div id="navliste"></div>
+</nav>
+<main>
+<div class="nur-druck" id="druckkopf" style="margin-bottom:10px;color:#5f6b7a;font-size:10pt"></div>
+
+<!-- ======================= START ======================= -->
+<section class="station" id="st0">
+  <div class="kopf"><h2>Start: Worum geht es?</h2><span class="sterne">★☆☆</span></div>
+  <div class="karte">
+    <p><b>Ziel:</b> Sie bestimmen die <b>Steigung eines Graphen in einem Punkt</b>. Dazu lassen Sie Sekanten immer kürzer werden und berechnen, welchem Wert sich ihre Steigung nähert – den <span class="begriff">Grenzwert des Differenzenquotienten</span>. Sie lernen zwei Wege kennen: die <b>Testeinsetzung</b> und die <b>h-Methode</b>.</p>
+    <p><b>Voraussetzungen:</b> Differenzenquotient (mittlere Änderungsrate) · Steigung einer Sekante · binomische Formeln</p>
+  </div>
+  <div class="info">
+    <b>So arbeiten Sie mit dem Lernpfad</b>
+    <ul style="margin:.3em 0 0 1.1em;padding:0">
+      <li>Bearbeiten Sie die Stationen 1 bis 4 der Reihe nach. Die Sterne zeigen den Anspruch: ★ grundlegend, ★★ mittel, ★★★ anspruchsvoll.</li>
+      <li>Mit <b>„Überprüfen“</b> erhalten Sie sofort eine Rückmeldung. Grüne Felder sind richtig, rote Felder sollten Sie noch einmal ansehen. Dezimalzahlen können Sie mit Komma oder Punkt eingeben.</li>
+      <li>Kommen Sie nicht weiter, öffnen Sie die <b>gestuften Hilfen</b> nacheinander: erst einen Tipp, dann einen Ansatz, zuletzt die Lösung.</li>
+      <li>Halten Sie ein Blatt Papier bereit und rechnen Sie dort mit – vor allem ab Station 3.</li>
+      <li>Ihre Eingaben werden in diesem Browser gespeichert. Am Ende können Sie Ihre Ergebnisse herunterladen oder den Lernpfad als PDF speichern.</li>
+    </ul>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">V1</span> Vorwissen: Differenzenquotient <span class="format">Zahleneingabe</span></div>
+    <p>Berechnen Sie die mittlere Änderungsrate von <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>²</span> auf dem Intervall <span class="formel">[1; 3]</span>.</p>
+    <div class="zeile"><span class="formel"><span class="bruch"><span><i>f</i>(3) − <i>f</i>(1)</span><span>3 − 1</span></span> =</span>
+      <span class="bruch"><span><input class="zahl kurz" data-g="v1" data-min="9" data-max="9" id="v1_a" inputmode="decimal"> − <input class="zahl kurz" data-g="v1" data-min="1" data-max="1" id="v1_b" inputmode="decimal"></span><span>2</span></span>
+      <span class="formel">=</span> <input class="zahl kurz" data-g="v1" data-min="4" data-max="4" id="v1_c" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="v1">Überprüfen</button></div>
+    <div class="feedback" id="fb_v1"></div>
+    <div class="hilfen" data-hilfen="v1"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">V2</span> Vorwissen: binomische Formel <span class="format">Lückentext</span></div>
+    <p>Ergänzen Sie. Diese Rechnungen brauchen Sie später für die h-Methode.</p>
+    <div class="zeile"><span class="formel">(1 + <i>h</i>)² = 1 +</span> <input class="zahl kurz" data-g="v2" data-min="2" data-max="2" id="v2_a" inputmode="decimal"> <span class="formel"><i>h</i> + <i>h</i>²</span></div>
+    <div class="zeile"><span class="formel">(3 + <i>h</i>)² =</span> <input class="zahl kurz" data-g="v2" data-min="9" data-max="9" id="v2_b" inputmode="decimal"> <span class="formel">+</span> <input class="zahl kurz" data-g="v2" data-min="6" data-max="6" id="v2_c" inputmode="decimal"> <span class="formel"><i>h</i> + <i>h</i>²</span></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="v2">Überprüfen</button></div>
+    <div class="feedback" id="fb_v2"></div>
+    <div class="hilfen" data-hilfen="v2"></div>
+  </div>
+  <div class="weiter"><span></span><button class="btn" data-geh="1">Weiter zu Station 1 →</button></div>
+</section>
+
+<!-- ======================= STATION 1 ======================= -->
+<section class="station" id="st1">
+  <div class="kopf"><h2>Station 1: Von der Sekante zur Tangente</h2><span class="sterne">★☆☆</span></div>
+  <p>Gegeben ist die Normalparabel <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>²</span> mit dem festen Punkt <span class="formel">P(1 | 1)</span>. Der Punkt <span class="formel">Q(1 + <i>h</i> | <i>f</i>(1 + <i>h</i>))</span> liegt ebenfalls auf der Parabel. Mit dem Regler verändern Sie den Abstand <span class="formel"><i>h</i></span>.</p>
+  <div class="zwei">
+    <div class="graph-wrap"><div id="g1"></div></div>
+    <div class="werkzeug" style="margin-top:0">
+      <div><b>Sekanten-Werkzeug</b></div>
+      <div class="regler"><span>Abstand <span class="formel"><i>h</i></span></span><input type="range" id="h1" min="-2" max="2" step="0.05" value="2"><output id="h1o">2</output></div>
+      <div class="knopfzeile" style="margin-top:2px">
+        <button class="btn klein zweit" data-hset="2">h = 2</button>
+        <button class="btn klein zweit" data-hset="1">h = 1</button>
+        <button class="btn klein zweit" data-hset="0.5">h = 0,5</button>
+        <button class="btn klein zweit" data-hset="0.1">h = 0,1</button>
+        <button class="btn klein zweit" data-hset="-0.1">h = −0,1</button>
+        <button class="btn klein zweit" data-hset="0">h = 0</button>
+      </div>
+      <label style="display:block;margin-top:8px;font-size:.95rem"><input type="checkbox" id="tan1"> Tangente in P anzeigen</label>
+      <div class="anzeige" id="anz1"></div>
+    </div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">1a</span> Sekantensteigungen berechnen <span class="format">Zahleneingabe</span></div>
+    <p>Berechnen Sie die Steigung <span class="formel"><i>m</i><sub>s</sub> = <span class="bruch"><span><i>f</i>(1 + <i>h</i>) − <i>f</i>(1)</span><span><i>h</i></span></span></span> zuerst selbst. Kontrollieren Sie danach mit dem Werkzeug.</p>
+    <table class="werte" style="max-width:560px">
+      <tr><th><i>h</i></th><th>1</th><th>0,5</th><th>0,1</th><th>−0,1</th></tr>
+      <tr><th><i>f</i>(1 + <i>h</i>)</th><td>4</td><td>2,25</td><td>1,21</td><td>0,81</td></tr>
+      <tr><th><i>m</i><sub>s</sub></th>
+        <td><input class="zahl kurz" data-g="s1a" data-min="3" data-max="3" id="s1a_1" inputmode="decimal"></td>
+        <td><input class="zahl kurz" data-g="s1a" data-min="2.5" data-max="2.5" id="s1a_2" inputmode="decimal"></td>
+        <td><input class="zahl kurz" data-g="s1a" data-min="2.1" data-max="2.1" id="s1a_3" inputmode="decimal"></td>
+        <td><input class="zahl kurz" data-g="s1a" data-min="1.9" data-max="1.9" id="s1a_4" inputmode="decimal"></td></tr>
+    </table>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s1a">Überprüfen</button></div>
+    <div class="feedback" id="fb_s1a"></div>
+    <div class="hilfen" data-hilfen="s1a"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">1b</span> Beobachten <span class="format">Single Choice</span></div>
+    <p>Lassen Sie <span class="formel"><i>h</i></span> mit dem Regler von rechts und von links gegen 0 laufen. Was beobachten Sie?</p>
+    <div class="mc" data-g="s1b" data-antwort="b" id="s1b_mc">
+      <button data-w="a">Die Sekantensteigung wird immer größer.</button>
+      <button data-w="b">Die Sekanten nähern sich der Tangente in P; ihre Steigungen nähern sich von beiden Seiten der Zahl 2.</button>
+      <button data-w="c">Die Sekantensteigung nähert sich der Zahl 1, weil P(1 | 1) ist.</button>
+      <button data-w="d">Die Sekantensteigung nähert sich der Zahl 0.</button>
+    </div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s1b">Überprüfen</button></div>
+    <div class="feedback" id="fb_s1b"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">1c</span> Warum nicht einfach h = 0? <span class="format">Single Choice</span></div>
+    <p>Stellen Sie im Werkzeug <span class="formel"><i>h</i> = 0</span> ein. Warum kann man die Tangentensteigung nicht einfach mit <span class="formel"><i>h</i> = 0</span> berechnen?</p>
+    <div class="mc" data-g="s1c" data-antwort="c" id="s1c_mc">
+      <button data-w="a">Weil dann die Steigung 0 herauskommt.</button>
+      <button data-w="b">Weil die Parabel bei x = 1 nicht definiert ist.</button>
+      <button data-w="c">Weil P und Q zusammenfallen: Im Differenzenquotienten entsteht 0 : 0, und durch 0 darf man nicht teilen.</button>
+      <button data-w="d">Man kann – das Ergebnis ist dann genau die Tangentensteigung.</button>
+    </div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s1c">Überprüfen</button></div>
+    <div class="feedback" id="fb_s1c"></div>
+  </div>
+
+  <div class="merk">
+    <div class="merk-titel">Merke</div>
+    Rückt Q auf dem Graphen immer näher an P heran (<span class="formel"><i>h</i> → 0</span>), so nähern sich die Sekanten der <span class="begriff">Tangente</span> in P. Die Steigung der Tangente ist der <span class="begriff">Grenzwert</span> der Sekantensteigungen. Man schreibt:
+    <p style="text-align:center" class="formel"><span class="lim"><span>lim</span><span><i>h</i>→0</span></span><span class="bruch"><span><i>f</i>(1 + <i>h</i>) − <i>f</i>(1)</span><span><i>h</i></span></span> = 2 &nbsp;&nbsp;<span style="font-family:Calibri,sans-serif">(gelesen: „Limes für h gegen 0“)</span></p>
+  </div>
+  <div class="weiter"><button class="btn zweit" data-geh="0">← Start</button><button class="btn" data-geh="2">Weiter zu Station 2 →</button></div>
+</section>
+
+<!-- ======================= STATION 2 ======================= -->
+<section class="station" id="st2">
+  <div class="kopf"><h2>Station 2: Testeinsetzung</h2><span class="sterne">★☆☆</span></div>
+  <p>Bei der <span class="begriff">Testeinsetzung</span> setzt man in den Differenzenquotienten Werte ein, die <b>immer näher</b> an der Stelle <span class="formel"><i>x</i><sub>0</sub></span> liegen – <b>von links und von rechts</b>. In der x-Schreibweise lautet der Differenzenquotient:</p>
+  <p style="text-align:center" class="formel"><i>m</i>(<i>x</i>) = <span class="bruch"><span><i>f</i>(<i>x</i>) − <i>f</i>(<i>x</i><sub>0</sub>)</span><span><i>x</i> − <i>x</i><sub>0</sub></span></span> &nbsp;&nbsp;<span style="font-family:Calibri,sans-serif">für</span> <i>x</i> ≠ <i>x</i><sub>0</sub></p>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">2a</span> Wertetabelle für f(x) = x² an der Stelle 1 <span class="format">Zahleneingabe</span></div>
+    <p>Berechnen Sie <span class="formel"><i>m</i>(<i>x</i>) = <span class="bruch"><span><i>x</i>² − 1</span><span><i>x</i> − 1</span></span></span> (Taschenrechner) und vermuten Sie den Grenzwert.</p>
+    <table class="werte" style="max-width:620px">
+      <tr><th><i>x</i></th><th>0,9</th><th>0,99</th><th>1</th><th>1,01</th><th>1,1</th></tr>
+      <tr><th><i>m</i>(<i>x</i>)</th>
+        <td><input class="zahl kurz" data-g="s2a" data-min="1.9" data-max="1.9" id="s2a_1" inputmode="decimal"></td>
+        <td><input class="zahl kurz" data-g="s2a" data-min="1.99" data-max="1.99" id="s2a_2" inputmode="decimal"></td>
+        <td class="klein">nicht<br>definiert</td>
+        <td><input class="zahl kurz" data-g="s2a" data-min="2.01" data-max="2.01" id="s2a_3" inputmode="decimal"></td>
+        <td><input class="zahl kurz" data-g="s2a" data-min="2.1" data-max="2.1" id="s2a_4" inputmode="decimal"></td></tr>
+    </table>
+    <div class="zeile">Vermuteter Grenzwert: <span class="formel"><span class="lim"><span>lim</span><span><i>x</i>→1</span></span><span class="bruch"><span><i>x</i>² − 1</span><span><i>x</i> − 1</span></span> =</span> <input class="zahl kurz" data-g="s2a" data-min="2" data-max="2" id="s2a_5" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s2a">Überprüfen</button></div>
+    <div class="feedback" id="fb_s2a"></div>
+    <div class="hilfen" data-hilfen="s2a"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">2b</span> Testeinsetzungs-Rechner: f(x) = x³ an der Stelle 2 <span class="format">Werkzeug · Zahleneingabe</span></div>
+    <p>Bei <span class="formel"><i>x</i>³</span> ist das Rechnen mühsam. Nutzen Sie den Rechner: Geben Sie Werte für <span class="formel"><i>x</i></span> ein, die immer näher an 2 liegen (z. B. 1,9; 1,99; 1,999 und 2,1; 2,01; 2,001).</p>
+    <div class="werkzeug">
+      <div class="zeile"><label>Funktion:</label>
+        <select id="r_f"><option value="x3">f(x) = x³</option><option value="x2">f(x) = x²</option><option value="x2x">f(x) = x² + x</option><option value="x3m2x">f(x) = x³ − 2x</option></select>
+        <label>Stelle <span class="formel"><i>x</i><sub>0</sub></span> =</label> <input class="zahl kurz" id="r_x0" value="2" inputmode="decimal">
+        <label><span class="formel"><i>x</i></span> =</label> <input class="zahl" id="r_x" value="1,9" inputmode="decimal">
+        <button class="btn klein" id="r_go">Berechnen &amp; eintragen</button></div>
+      <table class="werte" id="r_tab"><thead><tr><th>Funktion</th><th><i>x</i><sub>0</sub></th><th><i>x</i></th><th><i>m</i>(<i>x</i>)</th></tr></thead><tbody></tbody></table>
+      <div class="knopfzeile"><button class="btn klein zweit" id="r_leer">Tabelle leeren</button></div>
+    </div>
+    <div class="zeile" style="margin-top:12px">Vermutung: <span class="formel"><i>f</i> ′(2) = <span class="lim"><span>lim</span><span><i>x</i>→2</span></span><span class="bruch"><span><i>x</i>³ − 8</span><span><i>x</i> − 2</span></span> =</span> <input class="zahl kurz" data-g="s2b" data-min="12" data-max="12" id="s2b_1" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s2b">Überprüfen</button></div>
+    <div class="feedback" id="fb_s2b"></div>
+    <div class="hilfen" data-hilfen="s2b"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">2c</span> Ist die Testeinsetzung ein Beweis? <span class="format">Single Choice</span></div>
+    <div class="mc" data-g="s2c" data-antwort="b" id="s2c_mc">
+      <button data-w="a">Ja – wenn man genügend viele Werte einsetzt, ist das Ergebnis bewiesen.</button>
+      <button data-w="b">Nein – man sieht nur endlich viele Werte. Die Testeinsetzung liefert eine Vermutung, die man rechnerisch bestätigen muss.</button>
+      <button data-w="c">Ja, aber nur, wenn man von beiden Seiten einsetzt.</button>
+    </div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s2c">Überprüfen</button></div>
+    <div class="feedback" id="fb_s2c"></div>
+  </div>
+
+  <div class="merk">
+    <div class="merk-titel">Merke: Differenzialquotient</div>
+    Der Grenzwert des Differenzenquotienten an der Stelle <span class="formel"><i>x</i><sub>0</sub></span> heißt <span class="begriff">Differenzialquotient</span> oder <span class="begriff">Ableitung</span> <span class="formel"><i>f</i> ′(<i>x</i><sub>0</sub>)</span>:
+    <p style="text-align:center" class="formel"><i>f</i> ′(<i>x</i><sub>0</sub>) = <span class="lim"><span>lim</span><span><i>x</i>→<i>x</i><sub>0</sub></span></span><span class="bruch"><span><i>f</i>(<i>x</i>) − <i>f</i>(<i>x</i><sub>0</sub>)</span><span><i>x</i> − <i>x</i><sub>0</sub></span></span> = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span><span class="bruch"><span><i>f</i>(<i>x</i><sub>0</sub> + <i>h</i>) − <i>f</i>(<i>x</i><sub>0</sub>)</span><span><i>h</i></span></span></p>
+    Er gibt die <b>Steigung der Tangente</b> in P(<span class="formel"><i>x</i><sub>0</sub> | <i>f</i>(<i>x</i><sub>0</sub>)</span>) an – im Sachzusammenhang die <span class="begriff">lokale Änderungsrate</span>.
+  </div>
+  <div class="weiter"><button class="btn zweit" data-geh="1">← Station 1</button><button class="btn" data-geh="3">Weiter zu Station 3 →</button></div>
+</section>
+
+<!-- ======================= STATION 3 ======================= -->
+<section class="station" id="st3">
+  <div class="kopf"><h2>Station 3: Die h-Methode</h2><span class="sterne">★★☆</span></div>
+  <p>Bei der <span class="begriff">h-Methode</span> schreibt man die zweite Stelle als <span class="formel"><i>x</i><sub>0</sub> + <i>h</i></span> und berechnet</p>
+  <p style="text-align:center" class="formel"><i>f</i> ′(<i>x</i><sub>0</sub>) = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span><span class="bruch"><span><i>f</i>(<i>x</i><sub>0</sub> + <i>h</i>) − <i>f</i>(<i>x</i><sub>0</sub>)</span><span><i>h</i></span></span></p>
+  <div class="merk" style="background:#fff">
+    <div class="merk-titel">So geht’s – in vier Schritten</div>
+    <div><span class="schritt">1</span><span class="formel"><i>f</i>(<i>x</i><sub>0</sub> + <i>h</i>)</span> berechnen: in Klammern einsetzen und ausmultiplizieren (binomische Formel).</div>
+    <div style="margin-top:4px"><span class="schritt">2</span><span class="formel"><i>f</i>(<i>x</i><sub>0</sub>)</span> berechnen.</div>
+    <div style="margin-top:4px"><span class="schritt">3</span>Differenzenquotient bilden, zusammenfassen, <span class="formel"><i>h</i></span> ausklammern und kürzen (erlaubt, da <span class="formel"><i>h</i> ≠ 0</span>).</div>
+    <div style="margin-top:4px"><span class="schritt">4</span>Grenzwert bilden: <span class="formel"><i>h</i> → 0</span> – alle Summanden mit <span class="formel"><i>h</i></span> fallen weg.</div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">3a</span> f(x) = x² an der Stelle 1 <span class="format">Rechenschema</span></div>
+    <div class="zeile"><span class="schritt">1</span><span class="formel"><i>f</i>(1 + <i>h</i>) = (1 + <i>h</i>)² = 1 +</span> <input class="zahl kurz" data-g="s3a" data-min="2" data-max="2" id="s3a_1" inputmode="decimal"> <span class="formel"><i>h</i> + <i>h</i>²</span></div>
+    <div class="zeile"><span class="schritt">2</span><span class="formel"><i>f</i>(1) =</span> <input class="zahl kurz" data-g="s3a" data-min="1" data-max="1" id="s3a_2" inputmode="decimal"></div>
+    <div class="zeile"><span class="schritt">3</span><span class="formel"><span class="bruch"><span>1 + 2<i>h</i> + <i>h</i>² − 1</span><span><i>h</i></span></span> = <span class="bruch"><span><i>h</i>(2 + <i>h</i>)</span><span><i>h</i></span></span> =</span> <input class="zahl kurz" data-g="s3a" data-min="2" data-max="2" id="s3a_3" inputmode="decimal"> <span class="formel">+ <i>h</i></span></div>
+    <div class="zeile"><span class="schritt">4</span><span class="formel"><i>f</i> ′(1) = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span>(2 + <i>h</i>) =</span> <input class="zahl kurz" data-g="s3a" data-min="2" data-max="2" id="s3a_4" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s3a">Überprüfen</button></div>
+    <div class="feedback" id="fb_s3a"></div>
+    <div class="hilfen" data-hilfen="s3a"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">3b</span> f(x) = x² − 3x an der Stelle 2 <span class="format">Rechenschema</span></div>
+    <p>Rechnen Sie zuerst auf Papier und tragen Sie dann ein.</p>
+    <div class="zeile"><span class="schritt">1</span><span class="formel"><i>f</i>(2 + <i>h</i>) = (2 + <i>h</i>)² − 3(2 + <i>h</i>) =</span>
+      <input class="zahl kurz" data-g="s3b" data-min="-2" data-max="-2" id="s3b_1" inputmode="decimal"> <span class="formel">+</span>
+      <input class="zahl kurz" data-g="s3b" data-min="1" data-max="1" id="s3b_2" inputmode="decimal"> <span class="formel"><i>h</i> + <i>h</i>²</span></div>
+    <div class="zeile"><span class="schritt">2</span><span class="formel"><i>f</i>(2) =</span> <input class="zahl kurz" data-g="s3b" data-min="-2" data-max="-2" id="s3b_3" inputmode="decimal"></div>
+    <div class="zeile"><span class="schritt">3</span><span class="formel"><span class="bruch"><span><i>f</i>(2 + <i>h</i>) − <i>f</i>(2)</span><span><i>h</i></span></span> =</span> <input class="zahl kurz" data-g="s3b" data-min="1" data-max="1" id="s3b_4" inputmode="decimal"> <span class="formel">+ <i>h</i></span></div>
+    <div class="zeile"><span class="schritt">4</span><span class="formel"><i>f</i> ′(2) =</span> <input class="zahl kurz" data-g="s3b" data-min="1" data-max="1" id="s3b_5" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s3b">Überprüfen</button></div>
+    <div class="feedback" id="fb_s3b"></div>
+    <div class="hilfen" data-hilfen="s3b"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">3c</span> Fehler finden <span class="format">Single Choice</span></div>
+    <p>Lena rechnet für <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>²</span> an der Stelle 3:</p>
+    <p class="formel" style="text-align:center"><i>f</i> ′(3) = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span><span class="bruch"><span>(9 + <i>h</i>²) − 9</span><span><i>h</i></span></span> = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span> <i>h</i> = 0</p>
+    <div class="mc" data-g="s3c" data-antwort="a" id="s3c_mc">
+      <button data-w="a">Sie hat die binomische Formel falsch angewendet: (3 + h)² = 9 + 6h + h². Richtig ist f ′(3) = 6.</button>
+      <button data-w="b">Sie hätte zuerst h = 0 einsetzen müssen.</button>
+      <button data-w="c">Die Rechnung ist richtig: Die Parabel hat bei x = 3 die Steigung 0.</button>
+      <button data-w="d">Sie hätte durch h² statt durch h teilen müssen.</button>
+    </div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s3c">Überprüfen</button></div>
+    <div class="feedback" id="fb_s3c"></div>
+  </div>
+  <div class="weiter"><button class="btn zweit" data-geh="2">← Station 2</button><button class="btn" data-geh="4">Weiter zu Station 4 →</button></div>
+</section>
+
+<!-- ======================= STATION 4 ======================= -->
+<section class="station" id="st4">
+  <div class="kopf"><h2>Station 4: Zum Weiterdenken</h2><span class="sterne">★★★</span></div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">4a</span> Grad 3: f(x) = x³ − 2x an der Stelle 1 <span class="format">Rechenschema</span></div>
+    <p>Tipp: <span class="formel">(1 + <i>h</i>)³ = 1 + 3<i>h</i> + 3<i>h</i>² + <i>h</i>³</span></p>
+    <div class="zeile"><span class="schritt">1</span><span class="formel"><i>f</i>(1 + <i>h</i>) =</span>
+      <input class="zahl kurz" data-g="s4a" data-min="-1" data-max="-1" id="s4a_1" inputmode="decimal"> <span class="formel">+</span>
+      <input class="zahl kurz" data-g="s4a" data-min="1" data-max="1" id="s4a_2" inputmode="decimal"> <span class="formel"><i>h</i> +</span>
+      <input class="zahl kurz" data-g="s4a" data-min="3" data-max="3" id="s4a_3" inputmode="decimal"> <span class="formel"><i>h</i>² + <i>h</i>³</span></div>
+    <div class="zeile"><span class="schritt">2</span><span class="formel"><i>f</i>(1) =</span> <input class="zahl kurz" data-g="s4a" data-min="-1" data-max="-1" id="s4a_4" inputmode="decimal"></div>
+    <div class="zeile"><span class="schritt">3</span><span class="formel"><span class="bruch"><span><i>f</i>(1 + <i>h</i>) − <i>f</i>(1)</span><span><i>h</i></span></span> = 1 + 3<i>h</i> + <i>h</i>²</span></div>
+    <div class="zeile"><span class="schritt">4</span><span class="formel"><i>f</i> ′(1) =</span> <input class="zahl kurz" data-g="s4a" data-min="1" data-max="1" id="s4a_5" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s4a">Überprüfen</button></div>
+    <div class="feedback" id="fb_s4a"></div>
+    <div class="hilfen" data-hilfen="s4a"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">4b</span> Die Parabel an einer beliebigen Stelle <span class="format">Single Choice · Zahleneingabe</span></div>
+    <p>Wendet man die h-Methode auf <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>²</span> an einer <b>beliebigen</b> Stelle <span class="formel"><i>x</i><sub>0</sub></span> an, erhält man:</p>
+    <p class="formel" style="text-align:center"><span class="bruch"><span>(<i>x</i><sub>0</sub> + <i>h</i>)² − <i>x</i><sub>0</sub>²</span><span><i>h</i></span></span> = <span class="bruch"><span>2<i>x</i><sub>0</sub><i>h</i> + <i>h</i>²</span><span><i>h</i></span></span> = 2<i>x</i><sub>0</sub> + <i>h</i></p>
+    <p>Welcher Grenzwert ergibt sich für <span class="formel"><i>h</i> → 0</span>?</p>
+    <div class="mc" data-g="s4b" data-antwort="c" id="s4b_mc">
+      <button data-w="a">f ′(x₀) = x₀²</button>
+      <button data-w="b">f ′(x₀) = 2</button>
+      <button data-w="c">f ′(x₀) = 2x₀</button>
+      <button data-w="d">f ′(x₀) = 2x₀ + h</button>
+    </div>
+    <div class="zeile">Damit ohne neue Rechnung: <span class="formel"><i>f</i> ′(4) =</span> <input class="zahl kurz" data-g="s4b" data-min="8" data-max="8" id="s4b_1" inputmode="decimal">
+      &nbsp; <span class="formel"><i>f</i> ′(−2,5) =</span> <input class="zahl kurz" data-g="s4b" data-min="-5" data-max="-5" id="s4b_2" inputmode="decimal"></div>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s4b">Überprüfen</button></div>
+    <div class="feedback" id="fb_s4b"></div>
+    <div class="hilfen" data-hilfen="s4b"></div>
+  </div>
+
+  <div class="karte">
+    <div class="aufgabe-titel"><span class="nr">4c</span> Verfahren beurteilen <span class="format">Freitext</span></div>
+    <p>Sie sollen in einer Klausur <span class="formel"><i>f</i> ′(2)</span> für <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>³</span> ohne weitere Hinweise bestimmen. Beurteilen Sie, welches der beiden Verfahren Sie wählen, und begründen Sie in zwei bis drei Sätzen.</p>
+    <textarea id="s4c_text" data-g="s4c" placeholder="Ich würde … wählen, weil …"></textarea>
+    <div class="knopfzeile"><button class="btn" data-pruefe="s4c">Mit Musterantwort vergleichen</button></div>
+    <div class="feedback" id="fb_s4c"></div>
+    <div class="selbst" id="s4c_selbst" style="display:none;margin-top:8px">
+      <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="s4c_ok" style="width:22px;height:22px;flex:0 0 22px"> Meine Begründung enthält die wesentlichen Punkte der Musterantwort.</label>
+    </div>
+  </div>
+
+  <div class="merk">
+    <div class="merk-titel">Ausblick</div>
+    Für <span class="formel"><i>f</i>(<i>x</i>) = <i>x</i>²</span> gilt an jeder Stelle <span class="formel"><i>f</i> ′(<i>x</i><sub>0</sub>) = 2<i>x</i><sub>0</sub></span>. Ordnet man jeder Stelle die Steigung zu, erhält man eine neue Funktion – die <span class="begriff">Ableitungsfunktion</span>. Damit geht es in den nächsten Stunden weiter.
+  </div>
+  <div class="weiter"><button class="btn zweit" data-geh="3">← Station 3</button><button class="btn" data-geh="5">Weiter zum Abschluss →</button></div>
+</section>
+
+<!-- ======================= ABSCHLUSS ======================= -->
+<section class="station" id="st5">
+  <div class="kopf"><h2>Abschluss: Selbstkontrolle</h2></div>
+  <p>Kreuzen Sie an, was Sie sicher können. Wenn Sie etwas noch nicht können, arbeiten Sie an der angegebenen Station nach. Weitere Übungen finden Sie im Lernblatt.</p>
+  <div id="ichkannliste"></div>
+
+  <div class="merk">
+    <div class="merk-titel">Das Wichtigste auf einen Blick</div>
+    <ul style="margin:.2em 0 0 1.1em;padding:0">
+      <li>Rückt Q gegen P, wird die <span class="begriff">Sekante</span> zur <span class="begriff">Tangente</span>. Ihre Steigung ist der <span class="begriff">Grenzwert</span> der Sekantensteigungen.</li>
+      <li><span class="formel"><i>f</i> ′(<i>x</i><sub>0</sub>) = <span class="lim"><span>lim</span><span><i>h</i>→0</span></span><span class="bruch"><span><i>f</i>(<i>x</i><sub>0</sub> + <i>h</i>) − <i>f</i>(<i>x</i><sub>0</sub>)</span><span><i>h</i></span></span></span> heißt <span class="begriff">Differenzialquotient</span> (lokale Änderungsrate).</li>
+      <li><b>Testeinsetzung:</b> Werte nahe <span class="formel"><i>x</i><sub>0</sub></span> von beiden Seiten → Vermutung.</li>
+      <li><b>h-Methode:</b> einsetzen – ausmultiplizieren – <span class="formel"><i>h</i></span> kürzen – <span class="formel"><i>h</i> → 0</span>. Nie vorher <span class="formel"><i>h</i> = 0</span> setzen!</li>
+    </ul>
+  </div>
+
+  <div class="karte">
+    <b>Ergebnisse sichern</b>
+    <p>Laden Sie Ihre Ergebnisse als Textdatei herunter und geben Sie sie so ab, wie Ihre Lehrkraft es vorsieht (z. B. in Moodle oder im Schulportal).</p>
+    <p>Oder speichern Sie den <b>vollständigen, ausgefüllten Lernpfad als PDF</b>: Tippen Sie auf „Gesamten Lernpfad als PDF speichern“ und wählen Sie im Druckfenster <b>„Als PDF speichern“</b> (am iPad: im Druckfenster auf <b>Teilen</b> tippen → „In Dateien sichern“).</p>
+    <div class="knopfzeile">
+      <button class="btn" id="export">Ergebnisse herunterladen</button>
+      <button class="btn" id="drucken">Gesamten Lernpfad als PDF speichern</button>
+      <button class="btn zweit" id="reset">Alle Eingaben löschen</button>
+    </div>
+    <div class="feedback" id="fb_export"></div>
+  </div>
+  <div class="weiter"><button class="btn zweit" data-geh="4">← Station 4</button><span></span></div>
+</section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const deZahl = (z,st=2)=>{ const r=Math.round(z*Math.pow(10,st))/Math.pow(10,st); return String(r).replace(".",",").replace("-","−"); };
+const NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+const B = (z,n)=>`<span class="formel"><span class="bruch"><span>${z}</span><span>${n}</span></span></span>`;
+const LIM = (u)=>`<span class="lim"><span>lim</span><span>${u}</span></span>`;
+
+/* ------------------------------------------------------------------
+   Koordinatensystem (SVG)
+------------------------------------------------------------------- */
+function Plot(container, o){
+  const W=560, H=430, M={l:36,r:22,t:18,b:30};
+  const px=x=>M.l+(x-o.xmin)/(o.xmax-o.xmin)*(W-M.l-M.r);
+  const py=y=>H-M.b-(y-o.ymin)/(o.ymax-o.ymin)*(H-M.t-M.b);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":o.label||"Funktionsgraph"}); container.appendChild(svg);
+  const cid="c"+Math.random().toString(36).slice(2);
+  el("rect",{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b},el("clipPath",{id:cid},el("defs",{},svg)));
+  const g=el("g",{},svg);
+  for(let x=Math.ceil(o.xmin);x<=o.xmax;x++){ el("line",{x1:px(x),x2:px(x),y1:M.t,y2:H-M.b,stroke:"#e3e8ef"},g);
+    if(x!==0){ const t=el("text",{x:px(x),y:py(0)+18,"text-anchor":"middle","font-size":14,fill:"#4a5560"},g); t.textContent=String(x).replace("-","−"); } }
+  for(let y=Math.ceil(o.ymin);y<=o.ymax;y++){ el("line",{x1:M.l,x2:W-M.r,y1:py(y),y2:py(y),stroke:"#e3e8ef"},g);
+    if(y!==0){ const t=el("text",{x:px(0)-7,y:py(y)+5,"text-anchor":"end","font-size":14,fill:"#4a5560"},g); t.textContent=String(y).replace("-","−"); } }
+  el("line",{x1:M.l,x2:W-M.r+8,y1:py(0),y2:py(0),stroke:"#2b3640","stroke-width":1.6},g);
+  el("line",{x1:px(0),x2:px(0),y1:H-M.b,y2:M.t-8,stroke:"#2b3640","stroke-width":1.6},g);
+  el("path",{d:`M${W-M.r+14},${py(0)} l-10,-5 v10 z`,fill:"#2b3640"},g);
+  el("path",{d:`M${px(0)},${M.t-14} l-5,10 h10 z`,fill:"#2b3640"},g);
+  let t=el("text",{x:W-M.r+2,y:py(0)-8,"font-size":16,"font-style":"italic","font-family":"Cambria Math,serif"},g); t.textContent="x";
+  t=el("text",{x:px(0)+8,y:M.t+2,"font-size":16,"font-style":"italic","font-family":"Cambria Math,serif"},g); t.textContent="y";
+  const ebene=el("g",{"clip-path":`url(#${cid})`},svg), oben=el("g",{},svg);
+  return {
+    px,py,
+    clear(){ ebene.innerHTML=""; oben.innerHTML=""; },
+    curve(f,col,w=3){ let d=""; for(let i=0;i<=300;i++){ const x=o.xmin+(o.xmax-o.xmin)*i/300, y=f(x); if(!isFinite(y)) continue; d+=(d?"L":"M")+px(x).toFixed(1)+","+py(y).toFixed(1);} el("path",{d,fill:"none",stroke:col,"stroke-width":w},ebene); },
+    line(m,x0,y0,col,w=2,dash){ const a=o.xmin,b=o.xmax; const at={x1:px(a),y1:py(y0+m*(a-x0)),x2:px(b),y2:py(y0+m*(b-x0)),stroke:col,"stroke-width":w}; if(dash) at["stroke-dasharray"]=dash; el("line",at,ebene); },
+    seg(x1,y1,x2,y2,col,w=1.4,dash){ const at={x1:px(x1),y1:py(y1),x2:px(x2),y2:py(y2),stroke:col,"stroke-width":w}; if(dash) at["stroke-dasharray"]=dash; el("line",at,ebene); },
+    poly(pts,fill,stroke){ el("path",{d:"M"+pts.map(p=>px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join(" L")+" Z",fill,stroke,"stroke-width":2},ebene); },
+    dot(x,y,col,open){ el("circle",{cx:px(x),cy:py(y),r:6,fill:open?"#fff":col,stroke:col,"stroke-width":2.5},oben); },
+    text(x,y,s,col,anchor="start",dx=0,dy=0,bold=true){ const tt=el("text",{x:px(x)+dx,y:py(y)+dy,"font-size":15,"font-weight":bold?"700":"400",fill:col,"text-anchor":anchor,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},oben); tt.textContent=s; }
+  };
+}
+
+/* Station 1: Sekanten-Werkzeug */
+const f1=x=>x*x;
+const p1=Plot($("#g1"),{xmin:-1,xmax:3.4,ymin:-1.5,ymax:9.5,label:"Normalparabel mit Sekante durch P und Q"});
+function update1(){
+  const h=parseFloat($("#h1").value); $("#h1o").textContent=deZahl(h,2);
+  p1.clear(); p1.curve(f1,"#1F4E9A",3);
+  if($("#tan1").checked) p1.line(2,1,1,"#c46f12",2.6,"9 5");
+  let html="";
+  if(Math.abs(h)<1e-9){
+    p1.dot(1,1,"#1F4E9A"); p1.text(1,1,"P = Q","#1F4E9A","start",10,20);
+    html=`P(1 | 1) und Q(1 | 1) fallen zusammen.<br><span style="color:#b3261e">${B("<i>f</i>(1) − <i>f</i>(1)","0")} = ${B("0","0")} ist nicht definiert – es gibt keine eindeutige Sekante.</span>`;
+  } else {
+    const q=1+h, fq=f1(q), m=(fq-1)/h;
+    p1.line(m,1,1,"#2F6DB5",2.2);
+    p1.poly([[1,1],[q,1],[q,fq]],"rgba(196,111,18,0.12)","#c46f12");
+    p1.dot(1,1,"#1F4E9A"); p1.dot(q,fq,"#2F6DB5");
+    p1.text(1,1,"P","#1F4E9A","end",-8,-8); p1.text(q,fq,"Q","#2F6DB5","start",8,-6);
+    html=`Q(${deZahl(q,2)} | ${deZahl(fq,4)})<br>Sekantensteigung: <span class="formel"><i>m</i><sub>s</sub> = ${B(deZahl(fq,4)+" − 1",deZahl(h,2))} = <b>${deZahl(m,4)}</b></span>`;
+  }
+  $("#anz1").innerHTML=html;
+}
+$("#h1").addEventListener("input",update1); $("#tan1").addEventListener("change",update1);
+$$("[data-hset]").forEach(b=>b.addEventListener("click",()=>{ $("#h1").value=b.dataset.hset; update1(); }));
+
+/* Station 2: Testeinsetzungs-Rechner */
+const FKT={x3:{n:"x³",f:x=>x*x*x}, x2:{n:"x²",f:x=>x*x}, x2x:{n:"x² + x",f:x=>x*x+x}, x3m2x:{n:"x³ − 2x",f:x=>x*x*x-2*x}};
+function zahl(v){ if(v===undefined||v===null) return NaN; v=String(v).trim().replace(/\s/g,"").replace("−","-").replace(",","."); if(v==="") return NaN; return Number(v); }
+
+/* ------------------------------------------------------------------
+   Gestufte Hilfen
+------------------------------------------------------------------- */
+const HILFEN={
+  v1:["Setzen Sie die Intervallgrenzen in die Funktion ein: <i>f</i>(3) = 3² und <i>f</i>(1) = 1².",
+      `${B("<i>f</i>(3) − <i>f</i>(1)","3 − 1")} = ${B("9 − 1","2")}`,
+      `${B("9 − 1","2")} = ${B("8","2")} = 4. Die Sekante durch (1 | 1) und (3 | 9) hat die Steigung 4.`],
+  v2:["Binomische Formel: (<i>a</i> + <i>b</i>)² = <i>a</i>² + 2<i>ab</i> + <i>b</i>².",
+      "Bei (3 + <i>h</i>)² ist <i>a</i> = 3 und <i>b</i> = <i>h</i>: <i>a</i>² = 9 und 2<i>ab</i> = 2 · 3 · <i>h</i>.",
+      "(1 + <i>h</i>)² = 1 + 2<i>h</i> + <i>h</i>² &nbsp;und&nbsp; (3 + <i>h</i>)² = 9 + 6<i>h</i> + <i>h</i>²."],
+  s1a:["Setzen Sie die Werte aus der Tabelle ein: Zähler <i>f</i>(1 + <i>h</i>) − 1, Nenner <i>h</i>.",
+       `Für <i>h</i> = 0,5: ${B("2,25 − 1","0,5")} = ${B("1,25","0,5")}. Bei <i>h</i> = −0,1 ist auch der Zähler negativ.`,
+       `${B("4 − 1","1")} = 3; &nbsp;${B("1,25","0,5")} = 2,5; &nbsp;${B("0,21","0,1")} = 2,1; &nbsp;${B("−0,19","−0,1")} = 1,9.`],
+  s2a:["Rechnen Sie zum Beispiel für <i>x</i> = 0,9: Zähler 0,9² − 1, Nenner 0,9 − 1. Achten Sie auf die Klammern im Taschenrechner.",
+       `${B("0,81 − 1","0,9 − 1")} = ${B("−0,19","−0,1")} = 1,9. Die anderen Werte rechnen Sie genauso.`,
+       "1,9; 1,99; 2,01; 2,1. Die Werte nähern sich von beiden Seiten der Zahl 2 – vermuteter Grenzwert: 2."],
+  s2b:["Wählen Sie im Rechner f(x) = x³ und x₀ = 2. Geben Sie nacheinander 1,9; 1,99; 1,999 und 2,1; 2,01; 2,001 ein.",
+       "Von links: 11,41; 11,9401; 11,994… – von rechts: 12,61; 12,0601; 12,006…",
+       "Die Werte nähern sich von beiden Seiten 12. Vermutung: <i>f</i> ′(2) = 12."],
+  s3a:["Schritt 1: Binomische Formel (1 + <i>h</i>)² = 1² + 2 · 1 · <i>h</i> + <i>h</i>².",
+       "Schritt 3: Im Zähler hebt sich 1 − 1 auf. Es bleibt 2<i>h</i> + <i>h</i>² = <i>h</i>(2 + <i>h</i>); dann kürzen.",
+       "<i>f</i>(1 + <i>h</i>) = 1 + 2<i>h</i> + <i>h</i>²; <i>f</i>(1) = 1; Differenzenquotient 2 + <i>h</i>; <i>f</i> ′(1) = 2."],
+  s3b:["(2 + <i>h</i>)² = 4 + 4<i>h</i> + <i>h</i>² und −3(2 + <i>h</i>) = −6 − 3<i>h</i>. Fassen Sie zusammen.",
+       "<i>f</i>(2 + <i>h</i>) = 4 + 4<i>h</i> + <i>h</i>² − 6 − 3<i>h</i> = −2 + <i>h</i> + <i>h</i>². Und <i>f</i>(2) = 4 − 6 = −2.",
+       `${B("−2 + <i>h</i> + <i>h</i>² − (−2)","<i>h</i>")} = ${B("<i>h</i>(1 + <i>h</i>)","<i>h</i>")} = 1 + <i>h</i> &nbsp;⇒&nbsp; <i>f</i> ′(2) = 1.`],
+  s4a:["Setzen Sie ein: <i>f</i>(1 + <i>h</i>) = (1 + <i>h</i>)³ − 2(1 + <i>h</i>). Nutzen Sie den Tipp für (1 + <i>h</i>)³.",
+       "1 + 3<i>h</i> + 3<i>h</i>² + <i>h</i>³ − 2 − 2<i>h</i>. Fassen Sie die Zahlen und die <i>h</i>-Glieder zusammen. <i>f</i>(1) = 1 − 2.",
+       "<i>f</i>(1 + <i>h</i>) = −1 + <i>h</i> + 3<i>h</i>² + <i>h</i>³; <i>f</i>(1) = −1; Differenzenquotient 1 + 3<i>h</i> + <i>h</i>²; <i>f</i> ′(1) = 1."],
+  s4b:["Für <i>h</i> → 0 wird der Summand <i>h</i> beliebig klein. Was bleibt übrig?",
+       "Der Grenzwert ist 2<i>x</i><sub>0</sub>. Setzen Sie für <i>x</i><sub>0</sub> die Stelle ein.",
+       "<i>f</i> ′(<i>x</i><sub>0</sub>) = 2<i>x</i><sub>0</sub>; <i>f</i> ′(4) = 8; <i>f</i> ′(−2,5) = −5."]
+};
+const MUSTER={
+  s4c:"<b>Musterantwort:</b> Ich würde die <b>h-Methode</b> wählen. Sie liefert ein exaktes Ergebnis und funktioniert bei jeder ganzrationalen Funktion nach demselben Schema: (2 + <i>h</i>)³ = 8 + 12<i>h</i> + 6<i>h</i>² + <i>h</i>³ ausmultiplizieren, <i>h</i> kürzen, <i>h</i> → 0 ⇒ <i>f</i> ′(2) = 12. Die Testeinsetzung ist gut zur Kontrolle, liefert aber nur eine Vermutung."
+};
+const LOB={
+  v1:"Richtig! Die mittlere Änderungsrate auf [1; 3] ist 4.",
+  v2:"Richtig! Diese Umformungen brauchen Sie gleich in der h-Methode.",
+  s1a:"Richtig! 3; 2,5; 2,1; 1,9 – die Werte rücken immer näher an 2 heran.",
+  s1b:"Richtig! Die Sekanten nähern sich der Tangente; die Steigungen streben gegen 2.",
+  s1c:"Richtig! Für h = 0 entsteht 0 : 0 – deshalb braucht man den Grenzwert.",
+  s2a:"Richtig! Vermutung: Der Grenzwert ist 2 – passend zu Station 1.",
+  s2b:"Richtig! Die Werte nähern sich 12, also vermutlich f ′(2) = 12.",
+  s2c:"Richtig! Testeinsetzung liefert nur eine Vermutung.",
+  s3a:"Richtig! f ′(1) = 2 – dasselbe Ergebnis wie mit der Testeinsetzung, jetzt aber sicher.",
+  s3b:"Richtig! f ′(2) = 1.",
+  s3c:"Richtig! Ein typischer Fehler: Immer die binomische Formel vollständig anwenden.",
+  s4a:"Richtig! f ′(1) = 1.",
+  s4b:"Richtig! f ′(x₀) = 2x₀ – an jeder Stelle eine andere Steigung."
+};
+const TIPP={
+  s1a:"Noch nicht ganz. Prüfen Sie die rot markierten Felder: Zähler f(1 + h) − 1, Nenner h.",
+  s2a:"Noch nicht ganz. Prüfen Sie die rot markierten Felder (Klammern im Taschenrechner!).",
+  s3b:"Noch nicht ganz. Achten Sie auf die Vorzeichen: −3(2 + h) = −6 − 3h und f(2) = 4 − 6.",
+  s4a:"Noch nicht ganz. Achten Sie beim Zusammenfassen auf −2 − 2h."
+};
+
+/* ------------------------------------------------------------------
+   Stationen, Zustand, Speicherung
+------------------------------------------------------------------- */
+const STATIONEN=[
+  {nr:0,name:"Start",sterne:1,gruppen:["v1","v2"]},
+  {nr:1,name:"Station 1: Sekante → Tangente",sterne:1,gruppen:["s1a","s1b","s1c"]},
+  {nr:2,name:"Station 2: Testeinsetzung",sterne:1,gruppen:["s2a","s2b","s2c"]},
+  {nr:3,name:"Station 3: h-Methode",sterne:2,gruppen:["s3a","s3b","s3c"]},
+  {nr:4,name:"Station 4: Weiterdenken",sterne:3,gruppen:["s4a","s4b","s4c"]},
+  {nr:5,name:"Abschluss",sterne:0,gruppen:[]}
+];
+const ICHKANN=[
+  {id:"k1",text:"Ich kann erklären, wie Sekanten in die Tangente übergehen und warum man nicht h = 0 setzen darf.",st:[1]},
+  {id:"k2",text:"Ich kann einen Grenzwert durch Testeinsetzung von beiden Seiten vermuten.",st:[2]},
+  {id:"k3",text:"Ich kann die Limes-Schreibweise lesen und den Differenzialquotienten als Tangentensteigung deuten.",st:[1,2]},
+  {id:"k4",text:"Ich kann den Differenzialquotienten mit der h-Methode berechnen.",st:[3,4]},
+  {id:"k5",text:"Ich erkenne typische Fehler und kann die beiden Verfahren vergleichen.",st:[3,4]}
+];
+const SPEICHER="lernpfad_grenzwert_differenzenquotient_v2";
+let Z={werte:{},geloest:{},hilfen:{},ichkann:{},rechner:[],aktuell:0};
+try{ const s=localStorage.getItem(SPEICHER); if(s) Z=Object.assign(Z,JSON.parse(s)); }catch(e){}
+function speichern(){ try{ localStorage.setItem(SPEICHER,JSON.stringify(Z)); }catch(e){} }
+
+function baueNav(){
+  const nl=$("#navliste"); nl.innerHTML="";
+  STATIONEN.forEach(s=>{
+    const b=document.createElement("button"); b.className="navbtn"; b.dataset.geh=s.nr;
+    const fertig=s.gruppen.length && s.gruppen.every(g=>Z.geloest[g]);
+    if(fertig) b.classList.add("fertig"); if(Z.aktuell===s.nr) b.classList.add("aktiv");
+    b.innerHTML=`<span class="status">${fertig?"✓":(s.nr===5?"★":s.nr)}</span><span class="lbl">${s.name}${s.sterne?`<small>${"★".repeat(s.sterne)}${"☆".repeat(3-s.sterne)}</small>`:""}</span>`;
+    nl.appendChild(b);
+  });
+  const zaehl=STATIONEN.filter(s=>s.gruppen.length).length;
+  const fertigAnz=STATIONEN.filter(s=>s.gruppen.length && s.gruppen.every(g=>Z.geloest[g])).length;
+  $("#fbalken").style.width=(fertigAnz/zaehl*100)+"%";
+  $("#ftext").textContent=`${fertigAnz} von ${zaehl} Abschnitten erledigt`;
+}
+function geheZu(n){
+  Z.aktuell=+n; speichern();
+  $$("section.station").forEach(s=>s.classList.toggle("aktiv",s.id==="st"+n));
+  baueNav(); window.scrollTo({top:0,behavior:"smooth"});
+  if(+n===5) baueIchKann();
+}
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-geh]"); if(g) geheZu(g.dataset.geh); });
+
+$$("input.zahl[data-g], select[data-g], textarea").forEach(inp=>{
+  if(Z.werte[inp.id]!==undefined) inp.value=Z.werte[inp.id];
+  inp.addEventListener("input",()=>{ Z.werte[inp.id]=inp.value; inp.classList.remove("richtig","falsch"); speichern(); });
+  inp.addEventListener("change",()=>{ Z.werte[inp.id]=inp.value; speichern(); });
+});
+$$(".mc").forEach(mc=>{
+  const sel=Z.werte[mc.id];
+  $$("button",mc).forEach(b=>{
+    if(sel===b.dataset.w) b.classList.add("gewaehlt");
+    b.addEventListener("click",()=>{ $$("button",mc).forEach(x=>x.classList.remove("gewaehlt","richtig","falsch")); b.classList.add("gewaehlt"); Z.werte[mc.id]=b.dataset.w; speichern(); });
+  });
+});
+
+function pruefe(g){
+  const fb=$("#fb_"+g);
+  if(MUSTER[g]){
+    const ta=$(`textarea[data-g="${g}"]`), txt=ta.value.trim();
+    if(txt.length<25){ fb.className="feedback nok"; fb.innerHTML="Schreiben Sie zuerst eine eigene Begründung (mindestens zwei vollständige Sätze)."; return; }
+    fb.className="feedback neutral"; fb.innerHTML=MUSTER[g]; $("#"+g+"_selbst").style.display="block"; return;
+  }
+  let alleRichtig=true, leer=false;
+  $$(`input.zahl[data-g="${g}"]`).forEach(inp=>{
+    const v=zahl(inp.value), ok=!isNaN(v) && v>=+inp.dataset.min-1e-9 && v<=+inp.dataset.max+1e-9;
+    if(isNaN(v)) leer=true; inp.classList.toggle("richtig",ok); inp.classList.toggle("falsch",!ok); if(!ok) alleRichtig=false;
+  });
+  $$(`select[data-g="${g}"]`).forEach(s=>{ const ok=s.value===s.dataset.antwort; if(!s.value) leer=true; s.classList.toggle("richtig",ok); s.classList.toggle("falsch",!ok); if(!ok) alleRichtig=false; });
+  $$(`.mc[data-g="${g}"]`).forEach(mc=>{
+    const w=Z.werte[mc.id]; if(!w) leer=true; const ok=w===mc.dataset.antwort; if(!ok) alleRichtig=false;
+    $$("button",mc).forEach(b=>{ b.classList.remove("richtig","falsch"); if(b.dataset.w===w) b.classList.add(ok?"richtig":"falsch"); });
+  });
+  if(alleRichtig){ fb.className="feedback ok"; fb.innerHTML=LOB[g]||"Richtig – sehr gut!"; Z.geloest[g]=true; }
+  else { fb.className="feedback nok"; fb.innerHTML=leer?"Es fehlen noch Eingaben. Füllen Sie alle Felder aus bzw. wählen Sie eine Antwort.":(TIPP[g]||"Noch nicht ganz. Überprüfen Sie die rot markierten Angaben. Die gestuften Hilfen unterstützen Sie."); Z.geloest[g]=false; }
+  speichern(); baueNav();
+}
+$$("[data-pruefe]").forEach(b=>b.addEventListener("click",()=>pruefe(b.dataset.pruefe)));
+$("#s4c_ok").checked=!!Z.geloest.s4c;
+$("#s4c_ok").addEventListener("change",e=>{ Z.geloest.s4c=e.target.checked; speichern(); baueNav(); });
+
+$$("[data-hilfen]").forEach(c=>{
+  const id=c.dataset.hilfen, liste=HILFEN[id];
+  function zeige(){
+    const n=Z.hilfen[id]||0; c.innerHTML="";
+    for(let i=0;i<n;i++){ const d=document.createElement("div"); const istL=i===liste.length-1;
+      d.className="hilfe"+(istL?" loesung":""); d.innerHTML=`<div class="htitel">${istL?"Lösung":"Hilfe "+(i+1)}</div>${liste[i]}`; c.appendChild(d); }
+    if(n<liste.length){ const b=document.createElement("button"); b.className="hbtn";
+      b.textContent=n===liste.length-1?"💡 Lösung anzeigen":`💡 Hilfe ${n+1} von ${liste.length-1} anzeigen`;
+      b.addEventListener("click",()=>{ Z.hilfen[id]=n+1; speichern(); zeige(); }); c.appendChild(b); }
+  }
+  zeige();
+});
+
+/* Rechner Station 2 */
+function baueRechner(){
+  const tb=$("#r_tab tbody"); tb.innerHTML="";
+  Z.rechner.forEach(r=>{ const tr=document.createElement("tr"); tr.innerHTML=`<td>f(x) = ${r.n}</td><td>${r.x0}</td><td>${r.x}</td><td>${r.m}</td>`; tb.appendChild(tr); });
+}
+$("#r_go").addEventListener("click",()=>{
+  const k=$("#r_f").value, x0=zahl($("#r_x0").value), x=zahl($("#r_x").value);
+  if(isNaN(x0)||isNaN(x)) return;
+  let m;
+  if(Math.abs(x-x0)<1e-12) m="nicht definiert (0 : 0)";
+  else { const F=FKT[k].f; m=deZahl((F(x)-F(x0))/(x-x0),6); }
+  Z.rechner.push({n:FKT[k].n,x0:deZahl(x0,6),x:deZahl(x,6),m}); if(Z.rechner.length>14) Z.rechner.shift();
+  speichern(); baueRechner();
+});
+$("#r_leer").addEventListener("click",()=>{ Z.rechner=[]; speichern(); baueRechner(); });
+baueRechner();
+
+function baueIchKann(){
+  const c=$("#ichkannliste"); c.innerHTML="";
+  ICHKANN.forEach(k=>{
+    const d=document.createElement("label"); d.className="ichkann";
+    d.innerHTML=`<input type="checkbox" ${Z.ichkann[k.id]?"checked":""}><div><div>${k.text}</div><div class="wo">Nacharbeiten: ${k.st.map(s=>`<a data-geh="${s}">Station ${s}</a>`).join(", ")}</div></div>`;
+    $("input",d).addEventListener("change",e=>{ Z.ichkann[k.id]=e.target.checked; speichern(); });
+    c.appendChild(d);
+  });
+}
+
+$("#export").addEventListener("click",()=>{
+  const z=[];
+  z.push("Lernpfad: Grenzwert des Differenzenquotienten");
+  z.push("Exportiert am: "+new Date().toLocaleString("de-DE")); z.push("");
+  STATIONEN.filter(s=>s.gruppen.length).forEach(s=>{
+    z.push("== "+s.name+" ==");
+    s.gruppen.forEach(g=>{
+      z.push(`  Aufgabe ${g.replace(/^s/,"").replace(/^v/,"V")}: ${Z.geloest[g]?"gelöst":"nicht gelöst"}${HILFEN[g]?` | Hilfen genutzt: ${Z.hilfen[g]||0} von ${HILFEN[g].length} (letzte = Lösung)`:""}`);
+      $$(`[data-g="${g}"]`).forEach(f=>{
+        let wert=f.classList.contains("mc")?(Z.werte[f.id]||"–"):(f.value||"–");
+        if(f.classList.contains("mc") && Z.werte[f.id]){ const b=$(`button[data-w="${Z.werte[f.id]}"]`,f); if(b) wert=b.textContent.trim(); }
+        if(f.tagName==="SELECT" && f.value) wert=f.options[f.selectedIndex].text;
+        z.push(`     ${f.id}: ${wert}`);
+      });
+    });
+    z.push("");
+  });
+  if(Z.rechner.length){ z.push("Testeinsetzungs-Rechner:"); Z.rechner.forEach(r=>z.push(`  f(x) = ${r.n}, x0 = ${r.x0}, x = ${r.x}: m(x) = ${r.m}`)); z.push(""); }
+  z.push("Selbsteinschätzung (Ich kann …):");
+  ICHKANN.forEach(k=>z.push(`  [${Z.ichkann[k.id]?"x":" "}] ${k.text}`));
+  const blob=new Blob([z.join("\r\n")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Lernpfad_Grenzwert_Ergebnisse.txt";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+  const fb=$("#fb_export"); fb.className="feedback ok"; fb.textContent="Die Datei wurde erstellt. Sie finden sie in Ihrem Download-Ordner (iPad: App „Dateien“ → Downloads).";
+});
+$("#reset").addEventListener("click",()=>{
+  const fb=$("#fb_export");
+  if(fb.dataset.sicher!=="1"){ fb.dataset.sicher="1"; fb.className="feedback nok"; fb.textContent="Wirklich alles löschen? Tippen Sie zur Bestätigung noch einmal auf „Alle Eingaben löschen“."; return; }
+  try{ localStorage.removeItem(SPEICHER); }catch(e){}
+  location.reload();
+});
+function vorDruck(){
+  baueIchKann();
+  $$("textarea").forEach(t=>{ let d=t.nextElementSibling; if(!d||!d.classList.contains("druck-text")){ d=document.createElement("div"); d.className="druck-text"; t.after(d); } d.textContent=t.value.trim()||"(keine Eingabe)"; });
+  const erledigt=STATIONEN.filter(s=>s.gruppen.length && s.gruppen.every(g=>Z.geloest[g])).length, gesamt=STATIONEN.filter(s=>s.gruppen.length).length;
+  $("#druckkopf").textContent="Lernpfad Grenzwert des Differenzenquotienten – Ausdruck vom "+new Date().toLocaleString("de-DE")+" · "+erledigt+" von "+gesamt+" Abschnitten erledigt";
+}
+window.addEventListener("beforeprint",vorDruck);
+$("#drucken").addEventListener("click",()=>{ vorDruck(); window.print(); });
+
+update1();
+geheZu(Z.aktuell||0);
+</script>
+</body>
+</html>
