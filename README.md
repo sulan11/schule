@@ -14,4 +14,4 @@ Escape-Room "Grundlagen zu ganzrationalen Funktionen": https://sulan11.github.io
 
 Lernpfad "Einstieg Differentialrechnung": https://sulan11.github.io/schule/LP-E1-E-2-Differenzenquotient-Aenderungsrate.html
 
-Lernpfad "Differenzialquotient und h-Methode": https://sulan11.github.io/schule/LP-E1-E-2-Differenzenquotient-Aenderungsrate.html
+Lernpfad "Differenzialquotient und h-Methode": https://sulan11.github.io/schule/LP-E1-E-2-Grenzwert-Differenzenquotient-hMethode.html
